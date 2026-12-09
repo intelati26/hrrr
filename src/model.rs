@@ -555,6 +555,35 @@ field_arsenal! {
         },
     ],
     [
+        Height300 {
+            label: "300 MB HEIGHT",
+            field: Height300,
+            recipe: FieldRecipe::scalar_in(
+                HrrrFile::Pressure,
+                InventoryLaw::Contains(":HGT:300 mb:"),
+                GribLaw::instant(3, 5, FixedSurfaceLaw::isobaric(300)),
+            ),
+        },
+        Wind300 {
+            label: "300 MB WIND",
+            field: Wind300,
+            recipe: FieldRecipe::Vector {
+                eastward: IngredientLaw::hrrr(
+                    HrrrFile::Pressure,
+                    "eastward",
+                    InventoryLaw::Contains(":UGRD:300 mb:"),
+                    GribLaw::instant(2, 2, FixedSurfaceLaw::isobaric(300)),
+                ),
+                northward: IngredientLaw::hrrr(
+                    HrrrFile::Pressure,
+                    "northward",
+                    InventoryLaw::Contains(":VGRD:300 mb:"),
+                    GribLaw::instant(2, 3, FixedSurfaceLaw::isobaric(300)),
+                ),
+            },
+        },
+    ],
+    [
         Height500 {
             label: "500 MB HEIGHT",
             field: Height500,
@@ -563,6 +592,82 @@ field_arsenal! {
                 InventoryLaw::Contains(":HGT:500 mb:"),
                 GribLaw::instant(3, 5, FixedSurfaceLaw::isobaric(500)),
             ),
+        },
+        Wind500 {
+            label: "500 MB WIND",
+            field: Wind500,
+            recipe: FieldRecipe::Vector {
+                eastward: IngredientLaw::hrrr(
+                    HrrrFile::Pressure,
+                    "eastward",
+                    InventoryLaw::Contains(":UGRD:500 mb:"),
+                    GribLaw::instant(2, 2, FixedSurfaceLaw::isobaric(500)),
+                ),
+                northward: IngredientLaw::hrrr(
+                    HrrrFile::Pressure,
+                    "northward",
+                    InventoryLaw::Contains(":VGRD:500 mb:"),
+                    GribLaw::instant(2, 3, FixedSurfaceLaw::isobaric(500)),
+                ),
+            },
+        },
+    ],
+    [
+        Height700 {
+            label: "700 MB HEIGHT",
+            field: Height700,
+            recipe: FieldRecipe::scalar_in(
+                HrrrFile::Pressure,
+                InventoryLaw::Contains(":HGT:700 mb:"),
+                GribLaw::instant(3, 5, FixedSurfaceLaw::isobaric(700)),
+            ),
+        },
+        Wind700 {
+            label: "700 MB WIND",
+            field: Wind700,
+            recipe: FieldRecipe::Vector {
+                eastward: IngredientLaw::hrrr(
+                    HrrrFile::Pressure,
+                    "eastward",
+                    InventoryLaw::Contains(":UGRD:700 mb:"),
+                    GribLaw::instant(2, 2, FixedSurfaceLaw::isobaric(700)),
+                ),
+                northward: IngredientLaw::hrrr(
+                    HrrrFile::Pressure,
+                    "northward",
+                    InventoryLaw::Contains(":VGRD:700 mb:"),
+                    GribLaw::instant(2, 3, FixedSurfaceLaw::isobaric(700)),
+                ),
+            },
+        },
+    ],
+    [
+        Height850 {
+            label: "850 MB HEIGHT",
+            field: Height850,
+            recipe: FieldRecipe::scalar_in(
+                HrrrFile::Pressure,
+                InventoryLaw::Contains(":HGT:850 mb:"),
+                GribLaw::instant(3, 5, FixedSurfaceLaw::isobaric(850)),
+            ),
+        },
+        Wind850 {
+            label: "850 MB WIND",
+            field: Wind850,
+            recipe: FieldRecipe::Vector {
+                eastward: IngredientLaw::hrrr(
+                    HrrrFile::Pressure,
+                    "eastward",
+                    InventoryLaw::Contains(":UGRD:850 mb:"),
+                    GribLaw::instant(2, 2, FixedSurfaceLaw::isobaric(850)),
+                ),
+                northward: IngredientLaw::hrrr(
+                    HrrrFile::Pressure,
+                    "northward",
+                    InventoryLaw::Contains(":VGRD:850 mb:"),
+                    GribLaw::instant(2, 3, FixedSurfaceLaw::isobaric(850)),
+                ),
+            },
         },
     ],
 }

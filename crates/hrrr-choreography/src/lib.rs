@@ -260,7 +260,7 @@ const fn coverage(beats: &[Beat]) -> u32 {
     mask
 }
 
-const fn field_coverage(beats: &[Beat]) -> u16 {
+const fn field_coverage(beats: &[Beat]) -> u32 {
     let mut mask = 0;
     let mut index = 0;
     while index < beats.len() {
@@ -344,7 +344,14 @@ const FIELDS: &[Beat] = &[
     Beat::Act(Act::SelectField(Field::SeaLevelPressure)),
     Beat::Act(Act::SelectField(Field::Wind)),
     Beat::Act(Act::SelectField(Field::AirQuality)),
+    Beat::Act(Act::SelectField(Field::Height300)),
+    Beat::Act(Act::SelectField(Field::Wind300)),
     Beat::Act(Act::SelectField(Field::Height500)),
+    Beat::Act(Act::SelectField(Field::Wind500)),
+    Beat::Act(Act::SelectField(Field::Height700)),
+    Beat::Act(Act::SelectField(Field::Wind700)),
+    Beat::Act(Act::SelectField(Field::Height850)),
+    Beat::Act(Act::SelectField(Field::Wind850)),
 ];
 
 const FORECAST: &[Beat] = &[
@@ -418,7 +425,14 @@ const COMPREHENSIVE: &[Beat] = &[
     Beat::Act(Act::SelectField(Field::SeaLevelPressure)),
     Beat::Act(Act::SelectField(Field::Wind)),
     Beat::Act(Act::SelectField(Field::AirQuality)),
+    Beat::Act(Act::SelectField(Field::Height300)),
+    Beat::Act(Act::SelectField(Field::Wind300)),
     Beat::Act(Act::SelectField(Field::Height500)),
+    Beat::Act(Act::SelectField(Field::Wind500)),
+    Beat::Act(Act::SelectField(Field::Height700)),
+    Beat::Act(Act::SelectField(Field::Wind700)),
+    Beat::Act(Act::SelectField(Field::Height850)),
+    Beat::Act(Act::SelectField(Field::Wind850)),
     Beat::Act(Act::SelectField(Field::QpfTotal)),
     Beat::Chapter("Forecast time and run"),
     Beat::Act(Act::SelectPanel(Panel::Forecast)),

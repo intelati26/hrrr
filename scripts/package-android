@@ -1,0 +1,59 @@
+#!/bin/sh
+# Build HRRR's installable Android APK with cargo-apk.
+#
+# cargo-apk refuses an unsigned release build and the repository carries no
+# release keystore, so the APK is signed with a throwaway key made here. It
+# installs over adb for testing; it is not a distribution build, and each run's
+# key differs, so one build cannot update another.
+set -eu
+
+die() {
+    printf 'Android package refused: %s\n' "$1" >&2
+    exit 1
+}
+
+command -v cargo-apk >/dev/null 2>&1 || die 'cargo-apk 0.10.0 is required'
+command -v keytool >/dev/null 2>&1 || die 'keytool (a JDK) is required'
+[ -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}" ] ||
+    die 'ANDROID_HOME (the Android SDK) is required'
+[ -n "${ANDROID_NDK_ROOT:-${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-}}}" ] ||
+    die 'ANDROID_NDK_ROOT (the Android NDK) is required'
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+target=${CARGO_TARGET_DIR:-$root/target}
+out=${HRRR_PACKAGE_DIR:-${FOUNDRY_ARTIFACT_DIR:-$root/dist}}
+artifact=$out/hrrr-android.apk
+
+[ ! -e "$artifact" ] || die "$artifact already exists"
+mkdir -p "$out"
+
+: "${ANDROID_NDK_ROOT:=${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}}"
+export ANDROID_NDK_ROOT
+
+keys=$(mktemp -d)
+trap 'rm -rf "$keys"' EXIT
+password=throwaway-$$
+keytool -genkeypair -keystore "$keys/release.jks" -storepass "$password" \
+    -keypass "$password" -alias hrrr -keyalg RSA -keysize 2048 -validity 30 \
+    -dname 'CN=HRRR CI throwaway' >/dev/null 2>&1
+export CARGO_APK_RELEASE_KEYSTORE="$keys/release.jks"
+export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="$password"
+
+cd "$root"
+rustup target add aarch64-linux-android x86_64-linux-android
+# cargo-apk has no --locked flag; refuse a stale lockfile here instead.
+cargo metadata --locked --format-version 1 >/dev/null
+cargo apk build --release --lib
+
+built=$target/release/apk/HRRR.apk
+[ -s "$built" ] || die "cargo-apk produced no $built"
+cp "$built" "$artifact"
+(
+    cd "$out"
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$(basename "$artifact")" >"$(basename "$artifact").sha256"
+    else
+        shasum -a 256 "$(basename "$artifact")" >"$(basename "$artifact").sha256"
+    fi
+)
+printf 'built %s\n' "$artifact"

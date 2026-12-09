@@ -185,7 +185,7 @@ APK and the egui-tester driver on a physical device, then run the maintained
 platform-neutral score through its Android projection:
 
 ```sh
-cargo apk apk build --release --lib
+cargo apk build --release --lib
 adb install -r "$CARGO_TARGET_DIR/release/apk/HRRR.apk"
 ../egui_tester/scripts/build-android-driver driver.apk
 cargo run --release -p hrrr-android-playtest -- \
