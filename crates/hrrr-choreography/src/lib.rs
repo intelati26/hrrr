@@ -344,6 +344,7 @@ const FIELDS: &[Beat] = &[
     Beat::Act(Act::SelectField(Field::SeaLevelPressure)),
     Beat::Act(Act::SelectField(Field::Wind)),
     Beat::Act(Act::SelectField(Field::AirQuality)),
+    Beat::Act(Act::SelectField(Field::Height500)),
 ];
 
 const FORECAST: &[Beat] = &[
@@ -417,6 +418,7 @@ const COMPREHENSIVE: &[Beat] = &[
     Beat::Act(Act::SelectField(Field::SeaLevelPressure)),
     Beat::Act(Act::SelectField(Field::Wind)),
     Beat::Act(Act::SelectField(Field::AirQuality)),
+    Beat::Act(Act::SelectField(Field::Height500)),
     Beat::Act(Act::SelectField(Field::QpfTotal)),
     Beat::Chapter("Forecast time and run"),
     Beat::Act(Act::SelectPanel(Panel::Forecast)),

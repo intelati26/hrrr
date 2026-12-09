@@ -672,6 +672,7 @@ const fn field_action(field: Field) -> &'static str {
         Field::SeaLevelPressure => "select sea-level pressure field",
         Field::Wind => "select wind field",
         Field::AirQuality => "select air-quality field",
+        Field::Height500 => "select 500 mb height field",
     }
 }
 
@@ -679,7 +680,7 @@ const fn field_x(field: Field) -> f32 {
     match field {
         Field::QpfTotal | Field::Temperature | Field::CloudCover => 0.255,
         Field::QpfHourly | Field::DewPoint | Field::SeaLevelPressure => 0.745,
-        Field::SurfaceSmoke | Field::Wind | Field::AirQuality => 0.50,
+        Field::SurfaceSmoke | Field::Wind | Field::AirQuality | Field::Height500 => 0.50,
     }
 }
 
@@ -691,6 +692,8 @@ const fn field_y(field: Field) -> f32 {
         Field::CloudCover | Field::SeaLevelPressure => 0.840,
         Field::Wind => 0.895,
         Field::AirQuality => 0.905,
+        // Uncalibrated: one row below air quality, not yet tapped on a device.
+        Field::Height500 => 0.965,
     }
 }
 

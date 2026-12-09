@@ -9,6 +9,7 @@ pub enum Unit {
     Percent,
     MilesPerHour,
     Hectopascal,
+    Decametre,
     AirQualityIndex,
 }
 
@@ -21,6 +22,7 @@ impl Unit {
             Self::Percent => "%",
             Self::MilesPerHour => "mph",
             Self::Hectopascal => "hPa",
+            Self::Decametre => "dam",
             Self::AirQualityIndex => "AQI",
         }
     }
@@ -38,6 +40,7 @@ impl Unit {
             Self::Percent => [1.0, 0.0],
             Self::MilesPerHour => [2.236_936_3, 0.0],
             Self::Hectopascal => [0.01, 0.0],
+            Self::Decametre => [0.1, 0.0],
             Self::AirQualityIndex => [1.0, 0.0],
         }
     }
@@ -50,6 +53,7 @@ impl Unit {
             Self::Percent => format!("{value:.0}{}", self.symbol()),
             Self::MilesPerHour => format!("{value:.1} {}", self.symbol()),
             Self::Hectopascal => format!("{value:.0} {}", self.symbol()),
+            Self::Decametre => format!("{value:.0} {}", self.symbol()),
             Self::AirQualityIndex => format!("{value:.0} {}", self.symbol()),
         }
     }
@@ -61,6 +65,7 @@ impl Unit {
             | Self::MicrogramPerCubicMetre
             | Self::MilesPerHour
             | Self::Hectopascal
+            | Self::Decametre
             | Self::AirQualityIndex => {
                 format!("{value:.0} {}", self.symbol())
             }
@@ -308,6 +313,11 @@ scale_arsenal! {
         broad: Scale::forge(Unit::AirQualityIndex, BROAD_AIR_QUALITY, AIR_QUALITY_CONTOUR),
         gate: RangeGate::forge(100.0, 75.0),
     },
+    Height500 => height_500 = ScaleFamily::Static(Scale::forge(
+        Unit::Decametre,
+        gradient_bins(480, 600, HEIGHT_ALPHA, &HEIGHT_500),
+        HEIGHT_CONTOUR,
+    )),
 }
 
 const VOID: [u8; 4] = [10, 10, 8, 0];
@@ -338,6 +348,10 @@ const PRESSURE_CONTOUR: Contour = Contour {
 const WIND_CONTOUR: Contour = Contour {
     width_points: 0.22,
     srgb: [35, 31, 26, 46],
+};
+const HEIGHT_CONTOUR: Contour = Contour {
+    width_points: 0.30,
+    srgb: [35, 31, 26, 64],
 };
 const AIR_QUALITY_CONTOUR: Contour = Contour {
     width_points: 0.30,
@@ -495,6 +509,7 @@ const WIND: [Bin; 11] = [
 const TEMPERATURE_ALPHA: u8 = 210;
 const DEW_POINT_ALPHA: u8 = 205;
 const PRESSURE_ALPHA: u8 = 152;
+const HEIGHT_ALPHA: u8 = 152;
 
 #[derive(Clone, Copy)]
 struct ColorStop {
@@ -556,6 +571,17 @@ const DEW_POINT: [ColorStop; 13] = [
     ColorStop::new(90.0, [64, 39, 82]),
 ];
 
+// Decametres of 500 mb geopotential height: troughs cool, ridges warm.
+const HEIGHT_500: [ColorStop; 7] = [
+    ColorStop::new(480.0, [53, 58, 106]),
+    ColorStop::new(510.0, [57, 91, 137]),
+    ColorStop::new(534.0, [76, 126, 151]),
+    ColorStop::new(552.0, [164, 166, 143]),
+    ColorStop::new(570.0, [191, 150, 96]),
+    ColorStop::new(588.0, [191, 112, 82]),
+    ColorStop::new(600.0, [120, 56, 72]),
+];
+
 const PRESSURE: [ColorStop; 9] = [
     ColorStop::new(880.0, [53, 58, 106]),
     ColorStop::new(940.0, [57, 91, 137]),
@@ -606,6 +632,7 @@ mod tests {
         assert!((Unit::Fahrenheit.convert(273.15) - 32.0).abs() < 1e-4);
         assert_eq!(Unit::MicrogramPerCubicMetre.convert(1e-9), 1.0);
         assert_eq!(Unit::Hectopascal.convert(101_325.0), 1013.25);
+        assert!((Unit::Decametre.convert(5_580.0) - 558.0).abs() < 1e-3);
     }
 
     #[test]

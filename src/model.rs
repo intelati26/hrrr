@@ -42,6 +42,15 @@ impl FixedSurfaceLaw {
         scaled_value: 10_000,
     };
 
+    /// An isobaric surface; GRIB 2 stores its pressure in pascals.
+    const fn isobaric(hectopascals: i32) -> Self {
+        Self {
+            kind: 100,
+            scale_factor: 0,
+            scaled_value: hectopascals * 100,
+        }
+    }
+
     const fn metres_above_ground(metres: i32) -> Self {
         Self {
             kind: 103,
@@ -143,9 +152,38 @@ impl AqmBundle {
     }
 }
 
+/// The HRRR product file a field is cut from; each has its own `.idx`.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub(crate) enum HrrrFile {
+    /// `wrfsfc`: surface and near-surface fields.
+    Surface,
+    /// `wrfprs`: fields on isobaric surfaces.
+    Pressure,
+}
+
+impl HrrrFile {
+    pub(crate) const ALL: [Self; 2] = [Self::Surface, Self::Pressure];
+
+    /// The file-name stem NOAA publishes before the forecast hour.
+    pub(crate) const fn stem(self) -> &'static str {
+        match self {
+            Self::Surface => "wrfsfcf",
+            Self::Pressure => "wrfprsf",
+        }
+    }
+
+    /// The cached inventory's name.
+    pub(crate) const fn index_name(self) -> &'static str {
+        match self {
+            Self::Surface => "surface.idx",
+            Self::Pressure => "pressure.idx",
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 enum AcquisitionLaw {
-    Hrrr(InventoryLaw),
+    Hrrr(HrrrFile, InventoryLaw),
     Aqm(AqmBundle),
 }
 
@@ -175,10 +213,15 @@ struct IngredientLaw {
 }
 
 impl IngredientLaw {
-    const fn hrrr(cache_suffix: &'static str, inventory: InventoryLaw, grib: GribLaw) -> Self {
+    const fn hrrr(
+        file: HrrrFile,
+        cache_suffix: &'static str,
+        inventory: InventoryLaw,
+        grib: GribLaw,
+    ) -> Self {
         Self {
             cache_suffix,
-            acquisition: AcquisitionLaw::Hrrr(inventory),
+            acquisition: AcquisitionLaw::Hrrr(file, inventory),
             grib,
         }
     }
@@ -208,7 +251,11 @@ enum FieldRecipe {
 
 impl FieldRecipe {
     const fn scalar(inventory: InventoryLaw, grib: GribLaw) -> Self {
-        Self::Scalar(IngredientLaw::hrrr("", inventory, grib))
+        Self::scalar_in(HrrrFile::Surface, inventory, grib)
+    }
+
+    const fn scalar_in(file: HrrrFile, inventory: InventoryLaw, grib: GribLaw) -> Self {
+        Self::Scalar(IngredientLaw::hrrr(file, "", inventory, grib))
     }
 
     const fn ingredients(self) -> &'static [Ingredient] {
@@ -470,11 +517,13 @@ field_arsenal! {
             field: Wind,
             recipe: FieldRecipe::Vector {
                 eastward: IngredientLaw::hrrr(
+                    HrrrFile::Surface,
                     "eastward",
                     InventoryLaw::Contains(":UGRD:10 m above ground:"),
                     GribLaw::instant(2, 2, FixedSurfaceLaw::metres_above_ground(10)),
                 ),
                 northward: IngredientLaw::hrrr(
+                    HrrrFile::Surface,
                     "northward",
                     InventoryLaw::Contains(":VGRD:10 m above ground:"),
                     GribLaw::instant(2, 3, FixedSurfaceLaw::metres_above_ground(10)),
@@ -503,6 +552,17 @@ field_arsenal! {
                     GribLaw::daily_summary(14, 200, 0, 1),
                 ),
             },
+        },
+    ],
+    [
+        Height500 {
+            label: "500 MB HEIGHT",
+            field: Height500,
+            recipe: FieldRecipe::scalar_in(
+                HrrrFile::Pressure,
+                InventoryLaw::Contains(":HGT:500 mb:"),
+                GribLaw::instant(3, 5, FixedSurfaceLaw::isobaric(500)),
+            ),
         },
     ],
 }
@@ -1101,7 +1161,7 @@ impl BladeKey {
 
     pub(crate) fn index_match(self, descriptor: &str) -> bool {
         self.law().is_some_and(|law| match law.acquisition {
-            AcquisitionLaw::Hrrr(inventory) => inventory.matches(descriptor),
+            AcquisitionLaw::Hrrr(_, inventory) => inventory.matches(descriptor),
             AcquisitionLaw::Aqm(_) => false,
         })
     }
@@ -1123,7 +1183,15 @@ impl BladeKey {
     pub(crate) fn aqm_bundle(self) -> Option<AqmBundle> {
         match self.law()?.acquisition {
             AcquisitionLaw::Aqm(bundle) => Some(bundle),
-            AcquisitionLaw::Hrrr(_) => None,
+            AcquisitionLaw::Hrrr(..) => None,
+        }
+    }
+
+    /// The HRRR file holding this blade, or `None` for another system's.
+    pub(crate) fn hrrr_file(self) -> Option<HrrrFile> {
+        match self.law()?.acquisition {
+            AcquisitionLaw::Hrrr(file, _) => Some(file),
+            AcquisitionLaw::Aqm(_) => None,
         }
     }
 
