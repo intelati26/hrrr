@@ -270,9 +270,6 @@ pub fn was_cancelled(error: &anyhow::Error) -> bool {
     error.downcast_ref::<Cancelled>().is_some()
 }
 
-/// The Protomaps build streamed where no archive can be installed.
-const ORIGIN_GENERATION: &str = "20260823";
-
 /// Where the basemap's tiles come from.
 #[derive(Clone, Debug)]
 pub enum Supply {
@@ -282,8 +279,10 @@ pub enum Supply {
         archive: PathBuf,
         detail: Option<DetailSource>,
     },
-    /// The remote origin alone: every tile is fetched as viewed.
-    Origin(DetailSource),
+    /// The newest Protomaps build alone: every tile is fetched as viewed. The
+    /// build is resolved when the map starts, because Protomaps retires old
+    /// dated builds and a pinned date would eventually answer 404.
+    Origin,
 }
 
 /// Choose the supply for the declared facts.
@@ -293,9 +292,7 @@ pub enum Supply {
 /// origin, because nobody can run `hrrr basemap install` there.
 pub fn supply(paths: &ApplicationPaths, capabilities: Capabilities) -> Result<Supply> {
     if !capabilities.configuration {
-        return Ok(Supply::Origin(DetailSource {
-            url: format!("{MAP_ORIGIN}/{ORIGIN_GENERATION}.pmtiles"),
-        }));
+        return Ok(Supply::Origin);
     }
     Ok(Supply::Artifact {
         archive: paths.basemap_path()?,
@@ -311,7 +308,7 @@ pub fn engine_supply(
 
     let [west, south, east, north] = BOUNDS;
     let region = Region::new(west, south, east, north)?;
-    let origin = |source: DetailSource| {
+    let detail_origin = |source: DetailSource| {
         Origin::at(
             &source.url,
             paths.cache_root().join("basemap"),
@@ -321,13 +318,20 @@ pub fn engine_supply(
         .map(|origin| origin.within(region))
     };
     match supply(paths, capabilities)? {
-        Supply::Origin(source) => Ok(EngineSupply::origin(origin(source)?)),
+        Supply::Origin => Ok(EngineSupply::origin(
+            Origin::protomaps(
+                paths.cache_root().join("basemap"),
+                512 * 1_048_576,
+                MAX_ZOOM,
+            )?
+            .within(region),
+        )),
         Supply::Artifact { archive, detail } => {
             let archive = Archive::open(archive);
             match detail {
                 Some(detail) => Ok(EngineSupply::layered(
                     archive,
-                    origin(detail)?.above(SourceLevel::new(LOCAL_MAX_ZOOM)),
+                    detail_origin(detail)?.above(SourceLevel::new(LOCAL_MAX_ZOOM)),
                 )),
                 None => Ok(EngineSupply::archive(archive)),
             }
