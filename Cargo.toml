@@ -1,7 +1,6 @@
 [workspace]
 members = [
     "crates/hrrr-acceptance",
-    "crates/hrrr-android-playtest",
     "crates/hrrr-choreography",
     "crates/hrrr-contract",
     "crates/hrrr-portability",

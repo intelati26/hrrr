@@ -180,33 +180,13 @@ from its origin instead of a verified archive. A desktop testbed proves the
 handheld projection by exporting `ETERNALIST_CAPABILITIES=handheld`, and CI
 builds the library for `android-aarch64` as a supported coordinate.
 
-The Android projection builds a native Vulkan APK with `cargo-apk`. Install the
-APK and the egui-tester driver on a physical device, then run the maintained
-platform-neutral score through its Android projection:
+The Android projection builds a native Vulkan APK with `cargo-apk`; CI
+uploads one signed with a throwaway key as the `hrrr-android-apk` run artifact.
+To build and install one yourself:
 
 ```sh
 cargo apk build --release --lib
 adb install -r "$CARGO_TARGET_DIR/release/apk/HRRR.apk"
-../egui_tester/scripts/build-android-driver driver.apk
-cargo run --release -p hrrr-android-playtest -- \
-  --serial "$ANDROID_SERIAL" --driver driver.apk \
-  --score comprehensive --fresh
-```
-
-`--fresh` is the explicit destructive boundary that clears app-private state.
-Omit it to exercise restart restoration. `--captures DIRECTORY` retains one
-settled screen after each act for functional diagnosis and cannot be combined
-with profiling. The `fields`, `forecast`, `inspector`, `map`, `panels`, `views`,
-and `water` scores isolate narrower mechanisms.
-
-Perfetto is a separate projection of the same score, so screenshot I/O cannot
-contaminate its wall-clock evidence:
-
-```sh
-cargo run --release -p hrrr-android-playtest -- \
-  --serial "$ANDROID_SERIAL" --score comprehensive --fresh \
-  --trace-processor trace_processor \
-  --profile scripts/android/perfetto.pbtxt trace.pftrace events.jsonl report.md
 ```
 
 Android packages are development artifacts at present; the release ledger does

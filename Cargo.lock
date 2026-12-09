@@ -1504,16 +1504,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hrrr-android-playtest"
-version = "0.1.0"
-dependencies = [
- "csv",
- "egui-tester",
- "hrrr-choreography",
- "serde",
-]
-
-[[package]]
 name = "hrrr-choreography"
 version = "0.1.0"
 dependencies = [
