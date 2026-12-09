@@ -181,7 +181,8 @@ handheld projection by exporting `ETERNALIST_CAPABILITIES=handheld`, and CI
 builds the library for `android-aarch64` as a supported coordinate.
 
 The Android projection builds a native Vulkan APK with `cargo-apk`; CI
-uploads one signed with a throwaway key as the `hrrr-android-apk` run artifact.
+uploads one as the `hrrr-android-apk` run artifact, signed with the development
+keystore in `scripts/` so each build installs over the last.
 To build and install one yourself:
 
 ```sh

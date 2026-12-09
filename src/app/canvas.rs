@@ -153,7 +153,7 @@ impl WeatherApp {
                     frame,
                 },
             ));
-            if key.product.shape() == crate::model::FieldShape::Vector {
+            if key.product.has_barbs() {
                 wind_barb::paint(&painter, &field, frame);
             }
         }

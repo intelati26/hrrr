@@ -1,10 +1,12 @@
 #!/bin/sh
 # Build HRRR's installable Android APK with cargo-apk.
 #
-# cargo-apk refuses an unsigned release build and the repository carries no
-# release keystore, so the APK is signed with a throwaway key made here. It
-# installs over adb for testing; it is not a distribution build, and each run's
-# key differs, so one build cannot update another.
+# cargo-apk refuses an unsigned release build. The APK is signed with the
+# development keystore beside this script, so every build carries one identity
+# and installs over the last without uninstalling. That key is public, like
+# Android's own debug key: these are test builds, not a distribution channel.
+# To sign with a private key instead, set HRRR_ANDROID_KEYSTORE_BASE64 (the
+# keystore, base64-encoded) and HRRR_ANDROID_KEYSTORE_PASSWORD.
 set -eu
 
 die() {
@@ -32,11 +34,17 @@ export ANDROID_NDK_ROOT
 
 keys=$(mktemp -d)
 trap 'rm -rf "$keys"' EXIT
-password=throwaway-$$
-keytool -genkeypair -keystore "$keys/release.jks" -storepass "$password" \
-    -keypass "$password" -alias hrrr -keyalg RSA -keysize 2048 -validity 30 \
-    -dname 'CN=HRRR CI throwaway' >/dev/null 2>&1
-export CARGO_APK_RELEASE_KEYSTORE="$keys/release.jks"
+if [ -n "${HRRR_ANDROID_KEYSTORE_BASE64:-}" ]; then
+    [ -n "${HRRR_ANDROID_KEYSTORE_PASSWORD:-}" ] ||
+        die 'HRRR_ANDROID_KEYSTORE_PASSWORD is required with a private keystore'
+    printf '%s' "$HRRR_ANDROID_KEYSTORE_BASE64" | base64 -d >"$keys/release.jks"
+    keystore=$keys/release.jks
+    password=$HRRR_ANDROID_KEYSTORE_PASSWORD
+else
+    keystore=$root/scripts/android-dev.keystore
+    password=android
+fi
+export CARGO_APK_RELEASE_KEYSTORE="$keystore"
 export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="$password"
 
 cd "$root"

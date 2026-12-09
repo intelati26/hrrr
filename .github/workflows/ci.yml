@@ -23,7 +23,8 @@ jobs:
   android-apk:
     name: Android APK
     # Independent of the Foundry: an installable test build to download from
-    # the run page. Signed with a throwaway key; see scripts/package-android.
+    # the run page. Signed with a fixed development key so builds update in place;
+    # see scripts/package-android.
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -41,6 +42,8 @@ jobs:
       - name: Package
         env:
           HRRR_PACKAGE_DIR: ${{ github.workspace }}/dist
+          HRRR_ANDROID_KEYSTORE_BASE64: ${{ secrets.HRRR_ANDROID_KEYSTORE_BASE64 }}
+          HRRR_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.HRRR_ANDROID_KEYSTORE_PASSWORD }}
         run: bash scripts/package-android
       - uses: actions/upload-artifact@v5
         with:

@@ -8,7 +8,6 @@ pub enum Unit {
     Fahrenheit,
     Percent,
     MilesPerHour,
-    Knot,
     Hectopascal,
     Decametre,
     AirQualityIndex,
@@ -22,7 +21,6 @@ impl Unit {
             Self::Fahrenheit => "°F",
             Self::Percent => "%",
             Self::MilesPerHour => "mph",
-            Self::Knot => "kt",
             Self::Hectopascal => "hPa",
             Self::Decametre => "dam",
             Self::AirQualityIndex => "AQI",
@@ -41,7 +39,6 @@ impl Unit {
             Self::Fahrenheit => [1.8, -459.67],
             Self::Percent => [1.0, 0.0],
             Self::MilesPerHour => [2.236_936_3, 0.0],
-            Self::Knot => [1.943_844_6, 0.0],
             Self::Hectopascal => [0.01, 0.0],
             Self::Decametre => [0.1, 0.0],
             Self::AirQualityIndex => [1.0, 0.0],
@@ -55,7 +52,6 @@ impl Unit {
             Self::Fahrenheit => format!("{value:.1}{}", self.symbol()),
             Self::Percent => format!("{value:.0}{}", self.symbol()),
             Self::MilesPerHour => format!("{value:.1} {}", self.symbol()),
-            Self::Knot => format!("{value:.0} {}", self.symbol()),
             Self::Hectopascal => format!("{value:.0} {}", self.symbol()),
             Self::Decametre => format!("{value:.0} {}", self.symbol()),
             Self::AirQualityIndex => format!("{value:.0} {}", self.symbol()),
@@ -68,7 +64,6 @@ impl Unit {
             Self::Inch
             | Self::MicrogramPerCubicMetre
             | Self::MilesPerHour
-            | Self::Knot
             | Self::Hectopascal
             | Self::Decametre
             | Self::AirQualityIndex => {
@@ -318,45 +313,25 @@ scale_arsenal! {
         broad: Scale::forge(Unit::AirQualityIndex, BROAD_AIR_QUALITY, AIR_QUALITY_CONTOUR),
         gate: RangeGate::forge(100.0, 75.0),
     },
-    Height300 => height_300 = ScaleFamily::Static(Scale::forge(
+    Upper300 => upper_300 = ScaleFamily::Static(Scale::forge(
         Unit::Decametre,
         gradient_bins(840, 990, HEIGHT_ALPHA, &height_ramp(840.0, 990.0)),
         HEIGHT_CONTOUR,
     )),
-    Wind300 => wind_300 = ScaleFamily::Static(Scale::forge(
-        Unit::Knot,
-        wind_bins(2.5),
-        WIND_CONTOUR,
-    )),
-    Height500 => height_500 = ScaleFamily::Static(Scale::forge(
+    Upper500 => upper_500 = ScaleFamily::Static(Scale::forge(
         Unit::Decametre,
         gradient_bins(480, 600, HEIGHT_ALPHA, &height_ramp(480.0, 600.0)),
         HEIGHT_CONTOUR,
     )),
-    Wind500 => wind_500 = ScaleFamily::Static(Scale::forge(
-        Unit::Knot,
-        wind_bins(1.5),
-        WIND_CONTOUR,
-    )),
-    Height700 => height_700 = ScaleFamily::Static(Scale::forge(
+    Upper700 => upper_700 = ScaleFamily::Static(Scale::forge(
         Unit::Decametre,
         gradient_bins(270, 330, HEIGHT_ALPHA, &height_ramp(270.0, 330.0)),
         HEIGHT_CONTOUR,
     )),
-    Wind700 => wind_700 = ScaleFamily::Static(Scale::forge(
-        Unit::Knot,
-        wind_bins(1.0),
-        WIND_CONTOUR,
-    )),
-    Height850 => height_850 = ScaleFamily::Static(Scale::forge(
+    Upper850 => upper_850 = ScaleFamily::Static(Scale::forge(
         Unit::Decametre,
         gradient_bins(100, 170, HEIGHT_ALPHA, &height_ramp(100.0, 170.0)),
         HEIGHT_CONTOUR,
-    )),
-    Wind850 => wind_850 = ScaleFamily::Static(Scale::forge(
-        Unit::Knot,
-        wind_bins(1.0),
-        WIND_CONTOUR,
     )),
 }
 
@@ -632,17 +607,6 @@ const fn height_ramp(low: f32, high: f32) -> [ColorStop; 7] {
     stops
 }
 
-/// The surface wind ramp stretched over an upper-air level's faster winds.
-const fn wind_bins(stretch: f32) -> [Bin; 11] {
-    let mut bins = WIND;
-    let mut slot = 0;
-    while slot < 11 {
-        bins[slot].ceiling = WIND[slot].ceiling * stretch;
-        slot += 1;
-    }
-    bins
-}
-
 const PRESSURE: [ColorStop; 9] = [
     ColorStop::new(880.0, [53, 58, 106]),
     ColorStop::new(940.0, [57, 91, 137]),
@@ -694,7 +658,6 @@ mod tests {
         assert_eq!(Unit::MicrogramPerCubicMetre.convert(1e-9), 1.0);
         assert_eq!(Unit::Hectopascal.convert(101_325.0), 1013.25);
         assert!((Unit::Decametre.convert(5_580.0) - 558.0).abs() < 1e-3);
-        assert!((Unit::Knot.convert(10.0) - 19.438_446).abs() < 1e-4);
     }
 
     #[test]

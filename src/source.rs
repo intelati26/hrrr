@@ -492,17 +492,26 @@ mod tests {
         const PRESSURE: &str = "\
 252:101900000:d=2026120911:HGT:550 mb:1 hour fcst:\n\
 253:102624585:d=2026120911:HGT:500 mb:1 hour fcst:\n\
-254:103354032:d=2026120911:TMP:500 mb:1 hour fcst:\n";
+254:103354032:d=2026120911:TMP:500 mb:1 hour fcst:\n\
+259:107333467:d=2026120911:UGRD:500 mb:1 hour fcst:\n\
+260:107936418:d=2026120911:VGRD:500 mb:1 hour fcst:\n\
+261:108522742:d=2026120911:ABSV:500 mb:1 hour fcst:\n";
         let run = ForecastRun::hrrr(RunId::forge(1_785_272_400)?);
-        let key = BladeKey::forge(
-            run,
-            LeadHour::forge(1)?,
-            Product::Height500,
-            crate::model::Ingredient::Scalar,
-        )
-        .context("lawful test blade")?;
-        assert_eq!(key.hrrr_file(), Some(HrrrFile::Pressure));
-        assert_eq!(select_range(PRESSURE, key)?, 102_624_585..=103_354_031);
+        let key = |ingredient| {
+            BladeKey::forge(run, LeadHour::forge(1)?, Product::Upper500, ingredient)
+                .context("lawful test blade")
+        };
+        let height = key(crate::model::Ingredient::Height)?;
+        assert_eq!(height.hrrr_file(), Some(HrrrFile::Pressure));
+        assert_eq!(select_range(PRESSURE, height)?, 102_624_585..=103_354_031);
+        assert_eq!(
+            select_range(PRESSURE, key(crate::model::Ingredient::Eastward)?)?,
+            107_333_467..=107_936_417
+        );
+        assert_eq!(
+            select_range(PRESSURE, key(crate::model::Ingredient::Northward)?)?,
+            107_936_418..=108_522_741
+        );
         let surface = BladeKey::forge(
             run,
             LeadHour::forge(1)?,
