@@ -29,7 +29,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Toolchain
@@ -42,7 +42,7 @@ jobs:
         env:
           HRRR_PACKAGE_DIR: ${{ github.workspace }}/dist
         run: bash scripts/package-android
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: hrrr-android-apk
           path: |
